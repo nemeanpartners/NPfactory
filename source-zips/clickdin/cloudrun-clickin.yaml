@@ -1,0 +1,67 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  annotations:
+    generativelanguage.googleapis.com/applet-id: 389e2aaf-f048-428f-9da1-afe3ab67d0b6
+    generativelanguage.googleapis.com/type: fullstack-applet
+    run.googleapis.com/build-enable-automatic-updates: 'false'
+    run.googleapis.com/ingress: all
+    run.googleapis.com/ingress-status: all
+    run.googleapis.com/invoker-iam-disabled: 'true'
+    run.googleapis.com/maxScale: '1'
+    run.googleapis.com/urls: '["https://clickin-183235851520.asia-southeast1.run.app","https://clickin-ptb3rnjysa-as.a.run.app"]'
+  labels:
+    cloud.googleapis.com/location: asia-southeast1
+    managed-by: google-ai-studio
+    run.googleapis.com/satisfiesPzs: 'true'
+  name: clickin
+  namespace: '183235851520'
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/maxScale: '3'
+        autoscaling.knative.dev/minScale: '0'
+        generativelanguage.googleapis.com/nonce: 60fe9dab-fa09-4410-9e09-3a319cf228c8
+        run.googleapis.com/cpu-throttling: 'true'
+        run.googleapis.com/sessionAffinity: 'true'
+      labels:
+        run.googleapis.com/startupProbeType: Custom
+    spec:
+      containerConcurrency: 1000
+      containers:
+      - args:
+        - -c
+        - if [ -f server.js ]; then node server.js; else npm start; fi
+        command:
+        - /bin/sh
+        env:
+        - name: SQL_DB_NAME
+          value: cloud_sql_production_database
+        - name: GEMINI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: gemini-api-key
+              key: latest
+        - name: APP_URL
+          value: https://clickin-183235851520.asia-southeast1.run.app
+        image: asia-southeast1-docker.pkg.dev/studio-3622430220-3c7ab/cloud-run-source-deploy/clickin:foregroundnotif-20260617a
+        name: app-container
+        ports:
+        - containerPort: 3000
+          name: http1
+        resources:
+          limits:
+            cpu: '1'
+            memory: 3Gi
+        startupProbe:
+          failureThreshold: 10
+          periodSeconds: 1
+          tcpSocket:
+            port: 3000
+          timeoutSeconds: 1
+      serviceAccountName: 183235851520-compute@developer.gserviceaccount.com
+      timeoutSeconds: 300
+  traffic:
+  - latestRevision: true
+    percent: 100

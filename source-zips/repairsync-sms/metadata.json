@@ -1,0 +1,6 @@
+{
+  "name": "RepairSync SMS",
+  "description": "An enterprise real-time repair operations engine featuring off-thread Web Worker fuzzy searching, de-duplicated Firestore synchronization streams, and IndexedDB local caches.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

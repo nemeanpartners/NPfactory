@@ -1,0 +1,27 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Android wrapper build artifacts
+android-wrapper/**/build/
+android-wrapper/.gradle/
+android-wrapper/local.properties
+android-wrapper/**/.DS_Store
+
+# macOS wrapper build artifacts
+mac-wrapper/node_modules/
+mac-wrapper/dist/
+mac-wrapper/out/
+mac-wrapper/.electron/
+mac-wrapper/build/icon.iconset/
+
+# Cloned repos / backup dirs
+fresh-clone/
+latest-repo/
+repo-clone/
+to_push/

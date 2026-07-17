@@ -1,0 +1,20 @@
+{
+  "files": [
+    ".env.example",
+    "README.md",
+    "index.html",
+    "package.json",
+    "tsconfig.json",
+    "vite.config.ts"
+  ],
+  "repairBase": [
+    "server.ts",
+    "src/firebase.ts",
+    "src/main.tsx",
+    "src/providers",
+    "src/components/ui",
+    "src/lib/api.ts",
+    "src/lib/utils.ts",
+    "src/index.css"
+  ]
+}

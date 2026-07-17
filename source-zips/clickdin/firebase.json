@@ -1,0 +1,17 @@
+{
+  "firestore": {
+    "database": "ai-studio-389e2aaf-f048-428f-9da1-afe3ab67d0b6",
+    "rules": "firestore.rules"
+  },
+  "hosting": {
+    "rewrites": [
+      {
+        "source": "**",
+        "run": {
+          "serviceId": "clickin",
+          "region": "asia-southeast1"
+        }
+      }
+    ]
+  }
+}

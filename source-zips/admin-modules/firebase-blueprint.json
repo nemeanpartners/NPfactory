@@ -1,0 +1,129 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile containing roles and tenant assignments.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "User identifier" },
+        "email": { "type": "string", "description": "User verified email" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "role": { "type": "string", "enum": ["admin", "cafeOwner", "staff", "customer"], "description": "Platform role for authorization" },
+        "cafeId": { "type": "string", "description": "Associated cafe identifier if the user is owner or staff" },
+        "assignedCafeId": { "type": "string", "description": "Assigned cafe lock for customer multi-tenant separation" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Cafe": {
+      "title": "Cafe",
+      "description": "Independently branded cafe and custom white-label storefront settings.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Name of the cafe shop" },
+        "description": { "type": "string", "description": "Tagline bio or description about the café" },
+        "logo": { "type": "string", "description": "Branding logo URL" },
+        "imageUrl": { "type": "string", "description": "Branding hero banner URL" },
+        "slug": { "type": "string", "description": "Uniquely generated URL slug for storefront routing" },
+        "ownerUid": { "type": "string", "description": "ID of the User who owns this cafe" },
+        "openingHours": { "type": "string", "description": "Operating opening hours" },
+        "prepTime": { "type": "string", "description": "Estimated food prep time description" },
+        "pickupLocation": { "type": "string", "description": "Detailed pickup location descriptions (e.g. Stall #)" },
+        "paymentSettings": { "type": "string", "description": "Billing and payment policy details" },
+        "notificationSettings": { "type": "string", "description": "Notification settings description" },
+        "accentColor": { "type": "string", "enum": ["stone", "amber", "emerald", "rose", "indigo", "violet"], "description": "Accent branding color preset" },
+        "tenantToken": { "type": "string", "description": "Unique special tenant rollout token or QR code identifier" },
+        "rolloutStatus": { "type": "string", "enum": ["draft", "pending_approval", "approved", "rejected"], "description": "White-label native app rollout deployment status" },
+        "rolloutAppName": { "type": "string", "description": "Rollout app customized branding name" },
+        "rolloutRequestedAt": { "type": "string", "format": "date-time", "description": "Rollout request timestamp" },
+        "rolloutApprovedAt": { "type": "string", "format": "date-time", "description": "Rollout approval timestamp" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Registration timestamp" }
+      },
+      "required": ["name", "description", "ownerUid"]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Menu option offered by a specific cafe.",
+      "type": "object",
+      "properties": {
+        "cafeId": { "type": "string", "description": "Tenant cafe ID" },
+        "name": { "type": "string", "description": "Dish or beverage name" },
+        "price": { "type": "number", "description": "Cost in USD" },
+        "category": { "type": "string", "description": "Group category assignment" },
+        "imageUrl": { "type": "string", "description": "Food option preset or custom image URL" },
+        "available": { "type": "boolean", "description": "In stock toggle" },
+        "description": { "type": "string", "description": "Optional ingredient or allergen notes" },
+        "deleted": { "type": "boolean", "description": "Soft deleted indicator" }
+      },
+      "required": ["cafeId", "name", "price", "category", "available"]
+    },
+    "Staff": {
+      "title": "Staff",
+      "description": "Staff roster document nested in cafe configuration.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "description": "Roster member email address" },
+        "assignedAt": { "type": "string", "format": "date-time", "description": "Staff assignment timestamp" }
+      },
+      "required": ["email"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Pickup order placed by a customer.",
+      "type": "object",
+      "properties": {
+        "cafeId": { "type": "string", "description": "Associated cafe tenant ID" },
+        "cafeName": { "type": "string", "description": "Branded cafe name" },
+        "customerUid": { "type": "string", "description": "Buyer user UID" },
+        "customerName": { "type": "string", "description": "Buyer name" },
+        "customerContact": { "type": "string", "description": "Buyer contact details for live updates" },
+        "items": { "type": "array", "description": "Array of ordered items with quantities and pricing" },
+        "totalPrice": { "type": "number", "description": "Calculated grand total cost" },
+        "status": { "type": "string", "enum": ["pending", "preparing", "almost_ready", "ready", "completed", "cancelled"], "description": "Ticket real-time progress state" },
+        "estimatedReadyTime": { "type": "string", "description": "User shown estimated pickup time string" },
+        "estimatedReadyAt": { "type": "string", "format": "date-time", "description": "Actual estimated ready timestamp" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Order creation time" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last status modification time" }
+      },
+      "required": ["cafeId", "customerUid", "customerName", "items", "totalPrice", "status"]
+    },
+    "WhiteLabelConfig": {
+      "title": "WhiteLabelConfig",
+      "description": "System-wide white-label app compilation settings.",
+      "type": "object",
+      "properties": {
+        "singleCafeMode": { "type": "boolean", "description": "Direct lock into default single brand" },
+        "defaultCafeId": { "type": "string", "description": "Bound single cafe identifier if active" },
+        "appName": { "type": "string", "description": "Custom global app name overlay" },
+        "accentColor": { "type": "string", "enum": ["stone", "amber", "emerald", "rose", "slate", "violet", "indigo"], "description": "Branding theme color skin selection" }
+      },
+      "required": ["singleCafeMode", "appName", "accentColor"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User accounts, roles, and assigned cafe associations"
+    },
+    "/cafes/{cafeId}": {
+      "schema": "Cafe",
+      "description": "Branded cafes containing info, logo, opening hours, prep settings, and accent colors"
+    },
+    "/cafes/{cafeId}/menuItems/{itemId}": {
+      "schema": "MenuItem",
+      "description": "Menu inventory list isolated inside each cafe"
+    },
+    "/cafes/{cafeId}/staff/{staffDocId}": {
+      "schema": "Staff",
+      "description": "Authorized staff operators registered for a specific cafe"
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Consolidated customer order tickets tracked by tenant cafeId"
+    },
+    "/settings/{settingId}": {
+      "schema": "WhiteLabelConfig",
+      "description": "White-label configuration settings document"
+    }
+  }
+}

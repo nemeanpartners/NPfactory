@@ -1,0 +1,30 @@
+{
+  "name": "nemean-partners-module-creator",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host=0.0.0.0 --port=3000",
+    "api": "node scripts/local-api.mjs",
+    "build": "vite build",
+    "preview": "vite preview --host=0.0.0.0",
+    "lint": "tsc --noEmit",
+    "create-app": "node scripts/create-app.mjs",
+    "zip-app": "node scripts/zip-app.mjs",
+    "deploy": "npm run build && firebase deploy --only hosting"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "^5.0.4",
+    "firebase": "^12.14.0",
+    "lucide-react": "^0.546.0",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "vite": "^6.2.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "typescript": "~5.8.2"
+  }
+}

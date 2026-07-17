@@ -1,0 +1,135 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A registered user.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "status": { "type": "string" },
+        "lastActive": { "type": "timestamp" }
+      },
+      "required": ["displayName", "email", "photoURL"]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "A friend request between two users.",
+      "type": "object",
+      "properties": {
+        "from": { "type": "string" },
+        "to": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "createdAt": { "type": "timestamp" }
+      },
+      "required": ["from", "to", "status", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "A direct message thread.",
+      "type": "object",
+      "properties": {
+        "participants": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "updatedAt": { "type": "timestamp" }
+      },
+      "required": ["participants", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A message within a conversation.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "text": { "type": "string" },
+        "audioData": { "type": "string" },
+        "status": { "type": "string", "enum": ["sent", "read"] },
+        "createdAt": { "type": "timestamp" },
+        "stickerId": { "type": "string" },
+        "stickerData": { "type": "string" }
+      },
+      "required": ["senderId", "status", "createdAt"]
+    },
+    "Sticker": {
+      "title": "Sticker",
+      "description": "A user-imported sticker.",
+      "type": "object",
+      "properties": {
+        "stickerData": { "type": "string" },
+        "createdAt": { "type": "timestamp" },
+        "name": { "type": "string" }
+      },
+      "required": ["stickerData", "createdAt"]
+    },
+    "AIProfile": {
+      "title": "AIProfile",
+      "description": "An AI-generated profile dossier of a user in a conversation.",
+      "type": "object",
+      "properties": {
+        "temperature": { "type": "number" },
+        "temperatureLabel": { "type": "string" },
+        "temperatureTagline": { "type": "string" },
+        "birthday": { "type": "string" },
+        "anniversary": { "type": "string" },
+        "values": { "type": "string" },
+        "loveLanguages": { "type": "string" },
+        "communicationStyle": { "type": "string" },
+        "conflictTriggers": { "type": "string" },
+        "stressSigns": { "type": "string" },
+        "boundaries": { "type": "string" },
+        "supportPreferences": { "type": "string" },
+        "giftIdeas": { "type": "string" },
+        "giftFavourites": { "type": "string" },
+        "giftDislikes": { "type": "string" },
+        "personalNotes": { "type": "string" },
+        "updatedAt": { "type": "timestamp" }
+      },
+      "required": ["temperature", "temperatureLabel", "updatedAt"]
+    },
+    "DeletedUser": {
+      "title": "DeletedUser",
+      "description": "Records of deleted user accounts for logging purposes.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "deletedAt": { "type": "timestamp" }
+      },
+      "required": ["uid", "email", "deletedAt"]
+    }
+  },
+  "firestore": {
+    "deleted_users/{userId}": {
+      "schema": "DeletedUser",
+      "description": "Records of deleted users."
+    },
+    "users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "users/{userId}/stickers/{stickerId}": {
+      "schema": "Sticker",
+      "description": "User's imported and saved custom stickers."
+    },
+    "friend_requests/{requestId}": {
+      "schema": "FriendRequest",
+      "description": "Track friend requests"
+    },
+    "conversations/{conversationId}": {
+      "schema": "Conversation",
+      "description": "Tracks active conversations."
+    },
+    "conversations/{conversationId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "The messages in a conversation."
+    },
+    "conversations/{conversationId}/profiles/{profiledUserId}": {
+      "schema": "AIProfile",
+      "description": "The AI-generated profile dossier of a user in a conversation."
+    }
+  }
+}

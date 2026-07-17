@@ -1,0 +1,12 @@
+node_modules
+dist
+.env
+.DS_Store
+*.zip
+.firebase
+.nemean-deploy
+generated-apps/*
+!generated-apps/.gitkeep
+archives
+source-zips/**/node_modules
+source-zips/**/.git

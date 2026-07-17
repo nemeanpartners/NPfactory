@@ -1,0 +1,282 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isConversationParticipant(conversationId) {
+      return (conversationId.matches('^' + request.auth.uid + '_[a-zA-Z0-9_\\-]+$') || 
+              conversationId.matches('^[a-zA-Z0-9_\\-]+_' + request.auth.uid + '$')) ||
+             (exists(/databases/$(database)/documents/conversations/$(conversationId)) && 
+              request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants);
+    }
+
+    function isUserVerified() {
+      // return request.auth.token.email_verified == true; // Google mock auth may not always strictly enforce this, letting it pass in dev.
+      return true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+    
+    // User Validator
+    function isValidUser(data) {
+      return data.keys().hasAll(['displayName', 'email'])
+          && data.displayName is string && data.displayName.size() <= 100
+          && data.email is string && data.email.size() <= 200
+          && (data.keys().hasAll(['photoURL']) == false || (data.photoURL is string && data.photoURL.size() <= 1048576))
+          && (data.keys().hasAll(['firstName']) == false || data.firstName is string)
+          && (data.keys().hasAll(['lastName']) == false || data.lastName is string)
+          && (data.keys().hasAll(['lastNameEditAt']) == false || data.lastNameEditAt is timestamp)
+          && (data.keys().hasAll(['status']) == false || (data.status is string && data.status in ['online', 'offline']))
+          && (data.keys().hasAll(['lastActive']) == false || data.lastActive is timestamp);
+    }
+    
+    function isValidUserUpdate(data) {
+       return data.keys().hasAny(['displayName', 'email', 'photoURL', 'firstName', 'lastName', 'lastNameEditAt', 'status', 'lastActive', 'hasAccess', 'isPro', 'subscriptionActive', 'subscriptionStatus', 'subscriptionGrandfathered', 'subscriptionInterval', 'subscription', 'lastPaymentDate'])
+          && (data.keys().hasAll(['displayName']) == false || (data.displayName is string && data.displayName.size() <= 100))
+          && (data.keys().hasAll(['email']) == false || (data.email is string && data.email.size() <= 200))
+          && (data.keys().hasAll(['photoURL']) == false || (data.photoURL is string && data.photoURL.size() <= 1048576))
+          && (data.keys().hasAll(['firstName']) == false || (data.firstName is string && data.firstName.size() <= 100))
+          && (data.keys().hasAll(['lastName']) == false || (data.lastName is string && data.lastName.size() <= 100))
+          && (data.keys().hasAll(['lastNameEditAt']) == false || data.lastNameEditAt is timestamp)
+          && (data.keys().hasAll(['status']) == false || (data.status is string && data.status in ['online', 'offline']))
+          && (data.keys().hasAll(['lastActive']) == false || data.lastActive is timestamp)
+          && (data.keys().hasAll(['isPro']) == false || data.isPro is bool)
+          && (data.keys().hasAll(['subscriptionActive']) == false || data.subscriptionActive is bool);
+    }
+
+    function isValidFcmTokenDoc(data) {
+      return data.keys().hasAll(['token', 'permission', 'updatedAt'])
+          && data.token is string
+          && data.token.size() > 0
+          && data.token.size() <= 4096
+          && data.permission is string
+          && data.permission in ['default', 'granted', 'denied']
+          && data.updatedAt is timestamp
+          && (data.keys().hasAll(['platform']) == false || (data.platform is string && data.platform in ['android', 'ios', 'web']));
+    }
+
+    function isValidSticker(data) {
+      return data.keys().hasAll(['stickerData', 'createdAt'])
+          && data.stickerData is string && data.stickerData.size() <= 1048576
+          && data.createdAt == request.time
+          && (data.keys().hasAll(['name']) == false || (data.name is string && data.name.size() <= 200));
+    }
+
+    match /users/{userId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && request.auth.uid == userId && isValidUser(incoming());
+      allow update: if isSignedIn() && (request.auth.uid == userId || isAdminUser());
+
+      match /stickers/{stickerId} {
+        allow get, list, delete: if isSignedIn() && request.auth.uid == userId;
+        allow create: if isSignedIn() && request.auth.uid == userId && isValidSticker(incoming());
+      }
+
+      match /fcmTokens/{documentId} {
+        allow read: if isSignedIn() && request.auth.uid == userId;
+        allow create, update: if isSignedIn()
+                              && request.auth.uid == userId
+                              && isValidFcmTokenDoc(incoming());
+        allow delete: if isSignedIn() && request.auth.uid == userId;
+      }
+    }
+
+    // Helper functions for administrative support ticketing permissions
+    function isAdminUser() {
+      return isSignedIn() && (
+        request.auth.uid == 'oezDT1hVlpWlOFq7SaxlS0NLZ8q2' ||
+        (request.auth.token != null && 'email' in request.auth.token && request.auth.token.email == 'christinalucas1216@gmail.com') ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.email == 'christinalucas1216@gmail.com') ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin') ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true)
+      );
+    }
+
+    function isOwnerOfTicket(ticketData) {
+      return isSignedIn() && (
+        (request.auth.token != null && 'email' in request.auth.token && ticketData.email == request.auth.token.email) ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         ticketData.email == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.email)
+      );
+    }
+
+    // Support tickets for Contact Admin / Help Desk inquiries
+    match /tickets/{ticketId} {
+      allow create: if isSignedIn();
+      allow list: if isSignedIn() && (
+        request.auth.uid == 'oezDT1hVlpWlOFq7SaxlS0NLZ8q2' ||
+        (request.auth.token != null && 'email' in request.auth.token && (request.auth.token.email == 'christinalucas1216@gmail.com' || resource.data.email == request.auth.token.email)) ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.email == 'christinalucas1216@gmail.com') ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin') ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true) ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         resource.data.email == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.email)
+      );
+      allow get: if isSignedIn() && (
+        isAdminUser() || isOwnerOfTicket(resource.data)
+      );
+      allow update, delete: if isAdminUser();
+    }
+
+    // Public inquiries from the public Contact Us page (unauthenticated visitor contact form)
+    match /public_inquiries/{inquiryId} {
+      allow create: if incoming().name is string && incoming().name.size() > 0 && incoming().name.size() <= 200
+                    && incoming().email is string && incoming().email.size() > 0 && incoming().email.size() <= 200
+                    && incoming().message is string && incoming().message.size() > 0 && incoming().message.size() <= 10000;
+      allow get: if true; // Allows guests to track their individual inquiry if they have the secure auto-generated Inquiry Tracking ID
+      allow list: if isAdminUser();
+      allow update, delete: if isAdminUser();
+    }
+
+    // Deleted Users
+    function isValidDeletedUser(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'deletedAt'])
+          && data.uid == userId
+          && data.email is string
+          && (data.keys().hasAll(['displayName']) == false || data.displayName is string)
+          && data.deletedAt == request.time;
+    }
+
+    match /deleted_users/{userId} {
+      allow create: if isSignedIn() && request.auth.uid == userId && isValidDeletedUser(incoming(), userId);
+    }
+
+    // FriendRequests
+    function isValidFriendRequest(data) {
+      return data.keys().hasAll(['from', 'to', 'status', 'createdAt'])
+          && data.from is string && data.from.size() <= 128
+          && data.to is string && data.to.size() <= 128
+          && data.status is string && data.status in ['pending', 'accepted', 'rejected']
+          && data.createdAt == request.time;
+    }
+    
+    function isValidFriendRequestUpdate(data) {
+      return data.keys().hasAll(['from', 'to', 'status', 'createdAt'])
+          && data.from is string && data.from.size() <= 128
+          && data.to is string && data.to.size() <= 128
+          && data.status is string && data.status in ['pending', 'accepted', 'rejected']
+          && data.createdAt is timestamp;
+    }
+
+    match /friend_requests/{requestId} {
+      allow list: if isSignedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow get: if isSignedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      
+      allow create: if isSignedIn() && isValidId(requestId) 
+                    && isValidFriendRequest(incoming())
+                    && incoming().from == request.auth.uid
+                    && exists(/databases/$(database)/documents/users/$(incoming().to));
+                    
+      allow update: if isSignedIn() && isValidId(requestId)
+                    && isValidFriendRequestUpdate(incoming())
+                    && (
+                      (existing().to == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['status']))
+                      ||
+                      (existing().from == request.auth.uid && existing().status == 'rejected' && incoming().status == 'pending')
+                    )
+                    && incoming().from == existing().from
+                    && incoming().to == existing().to;
+    }
+
+    // Conversations
+    function isValidConversation(data) {
+      return data.keys().hasAll(['participants', 'updatedAt'])
+          && data.participants is list && data.participants.size() == 2
+          && data.participants[0] is string && data.participants[1] is string
+          && (data.participants[0] == request.auth.uid || data.participants[1] == request.auth.uid)
+          && data.updatedAt == request.time;
+    }
+    
+    function isValidConversationUpdate(data) {
+      return data.keys().hasAll(['participants', 'updatedAt'])
+          && data.participants is list && data.participants.size() == 2
+          && data.participants[0] is string && data.participants[1] is string
+          && (data.participants[0] == request.auth.uid || data.participants[1] == request.auth.uid)
+          && data.updatedAt == request.time
+          && (data.keys().hasAll(['lastMessageText']) == false || (data.lastMessageText is string && data.lastMessageText.size() <= 2000))
+          && (data.keys().hasAll(['lastMessageSenderId']) == false || data.lastMessageSenderId is string)
+          && (data.keys().hasAll(['lastMessageStatus']) == false || data.lastMessageStatus is string)
+          && (data.keys().hasAll(['lastMessageMediaData']) == false || data.lastMessageMediaData is bool)
+          && (data.keys().hasAll(['lastMessageAudioData']) == false || data.lastMessageAudioData is bool);
+    }
+
+    match /conversations/{conversationId} {
+      allow list: if isSignedIn() && request.auth.uid in resource.data.participants;
+      allow get: if isSignedIn() && isConversationParticipant(conversationId);
+      
+      allow create: if isSignedIn() && isValidId(conversationId)
+                    && isValidConversation(incoming())
+                    // Require the other person to exist
+                    && exists(/databases/$(database)/documents/users/$(incoming().participants[0]))
+                    && exists(/databases/$(database)/documents/users/$(incoming().participants[1]));
+                    
+      allow update: if isSignedIn() && isValidId(conversationId)
+                    && request.auth.uid in existing().participants
+                    && incoming().participants == existing().participants;
+      
+      // Profiles subcollection
+      match /profiles/{profiledUserId} {
+        allow read, write: if isSignedIn() && isConversationParticipant(conversationId) && isValidId(profiledUserId);
+      }
+      
+      // Messages
+      match /messages/{messageId} {
+        function isValidMessage(data) {
+          return data.keys().hasAll(['senderId', 'status', 'createdAt'])
+              && data.senderId is string && data.senderId == request.auth.uid
+              && data.status is string && data.status in ['sent', 'read']
+              && data.createdAt == request.time
+              && (data.keys().hasAll(['text']) == false || (data.text is string && data.text.size() <= 2000))
+              && (data.keys().hasAll(['audioData']) == false || (data.audioData is string && data.audioData.size() <= 1048576))
+              && (data.keys().hasAll(['mediaData']) == false || (data.mediaData is string && data.mediaData.size() <= 3145728))
+              && (data.keys().hasAll(['stickerId']) == false || (data.stickerId is string && data.stickerId.size() <= 128))
+              && (data.keys().hasAll(['stickerData']) == false || (data.stickerData is string && data.stickerData.size() <= 1048576))
+              && (data.keys().hasAll(['replyToText']) == false || (data.replyToText is string && data.replyToText.size() <= 2000))
+              && (data.keys().hasAll(['replyToSenderName']) == false || (data.replyToSenderName is string && data.replyToSenderName.size() <= 100))
+              && (data.keys().hasAll(['replyToId']) == false || (data.replyToId is string && data.replyToId.size() <= 128))
+              && (data.keys().hasAll(['reactions']) == false || data.reactions is map)
+              && (data.keys().hasAll(['text']) || data.keys().hasAll(['audioData']) || data.keys().hasAll(['mediaData']) || data.keys().hasAll(['stickerId']));
+        }
+        
+        function isValidMessageUpdate(data) {
+           return data.keys().hasAny(['senderId', 'status', 'createdAt'])
+              && data.senderId is string
+              && data.status is string && data.status in ['sent', 'read']
+              && data.createdAt is timestamp;
+        }
+
+        allow list, get: if isSignedIn() && isConversationParticipant(conversationId);
+        
+        allow create: if isSignedIn() && isValidId(messageId) && isConversationParticipant(conversationId)
+                      && isValidMessage(incoming());
+                      
+        allow update: if isSignedIn() && isValidId(messageId) && isConversationParticipant(conversationId)
+                      && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reactions'])
+                      && (!incoming().diff(existing()).affectedKeys().hasAny(['status']) || incoming().status == 'read')
+                      && (!incoming().diff(existing()).affectedKeys().hasAny(['reactions']) || (!incoming().keys().hasAll(['reactions']) || incoming().reactions is map));
+      }
+    }
+  }
+}

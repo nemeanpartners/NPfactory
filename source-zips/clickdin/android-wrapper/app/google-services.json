@@ -1,0 +1,91 @@
+{
+  "project_info": {
+    "project_number": "183235851520",
+    "firebase_url": "https://studio-3622430220-3c7ab-default-rtdb.firebaseio.com",
+    "project_id": "studio-3622430220-3c7ab",
+    "storage_bucket": "studio-3622430220-3c7ab.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:183235851520:android:a308cba7286ae49cd2efe5",
+        "android_client_info": {
+          "package_name": "com.clickin.wrapper"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "183235851520-kmk39adb2k4cqcvh07of02nguvo5o2v6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.clickin.wrapper",
+            "certificate_hash": "7bf1128107de83c341125a0ac6d06e77a32b832f"
+          }
+        },
+        {
+          "client_id": "183235851520-0g5i1ttjbcc5gqjt3o1cutlh0tavkspt.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA_MBYcBmYGlj-CaUoBmpwqHw6rVi66UbQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "183235851520-0g5i1ttjbcc5gqjt3o1cutlh0tavkspt.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "183235851520-l0mrobb584p9k2hv98aha9nbv15lej0r.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.nemeanpartners.serena.ios"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:183235851520:android:2fa502fae7a61d63d2efe5",
+        "android_client_info": {
+          "package_name": "com.example.typingapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "183235851520-0g5i1ttjbcc5gqjt3o1cutlh0tavkspt.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA_MBYcBmYGlj-CaUoBmpwqHw6rVi66UbQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "183235851520-0g5i1ttjbcc5gqjt3o1cutlh0tavkspt.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "183235851520-l0mrobb584p9k2hv98aha9nbv15lej0r.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.nemeanpartners.serena.ios"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

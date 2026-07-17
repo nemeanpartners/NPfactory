@@ -1,0 +1,6 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Talk Bubble Outline -->
+  <path d="M50 10 C72 10 90 28 90 50 C90 72 72 90 50 90 C42 90 35 87 29 83 L10 88 L15 70 C11 64 8 57 8 50 C8 28 26 10 50 10 Z" fill="none" stroke="#0070F3" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- The C inside -->
+  <path d="M68 35 C62 28 55 26 50 26 C35 26 26 36 26 50 C26 64 35 74 50 74 C55 74 62 72 68 65" fill="none" stroke="#0070F3" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
